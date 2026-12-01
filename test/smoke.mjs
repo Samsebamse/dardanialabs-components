@@ -146,6 +146,19 @@ for (const c of COMPONENTS) {
   check('dardanialabs-sidebar: the mark goes when the column has arrived', () => !el.hasAttribute('moving'));
   el.toggleFold();
 
+  // The fold tab is the brand arrow alone. A mouse click on it leaves no focus behind, so a later
+  // key press draws no ring round a tab nobody is on; a key press on it keeps its focus.
+  const tab = el.shadowRoot.querySelector('.toggle');
+  check('dardanialabs-sidebar: the fold tab is the brand arrow', () => Boolean(tab.querySelector('svg polygon')));
+  tab.focus();
+  tab.dispatchEvent(new window.MouseEvent('click', { bubbles: true, cancelable: true, detail: 1 }));
+  check('dardanialabs-sidebar: a mouse click folds it and leaves no focus on the tab', () =>
+    el.collapsed === true && el.shadowRoot.activeElement !== tab);
+  tab.focus();
+  tab.dispatchEvent(new window.MouseEvent('click', { bubbles: true, cancelable: true, detail: 0 }));
+  check('dardanialabs-sidebar: a key press unfolds it and keeps the tab focused', () =>
+    el.collapsed === false && el.shadowRoot.activeElement === tab);
+
   // The foot knows how many tools it holds: folded, they stand one under another
   const tool = window.document.createElement('a');
   tool.slot = 'foot';

@@ -567,7 +567,12 @@ dardanialabs-sidebar[phone] .sidebar-tool {
         <div class="scrim"></div>
       `;
       const root = this.shadowRoot;
-      root.querySelector('.toggle').addEventListener('click', () => this.toggleFold());
+      // A mouse click leaves no focus on the tab, so no focus ring is left behind for a later key
+      // press (a screenshot shortcut included) to draw; a key press on the tab keeps its focus.
+      root.querySelector('.toggle').addEventListener('click', (event) => {
+        if (event.detail > 0) event.currentTarget.blur();
+        this.toggleFold();
+      });
       root.querySelector('.back').addEventListener('click', () => this.toggleDrawer(false));
       root.querySelector('.scrim').addEventListener('click', () => this.toggleDrawer(false));
       // The D that opened the drawer closes it: the lockup's D stands where the button's was.
