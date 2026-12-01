@@ -351,12 +351,12 @@ dardanialabs-sidebar[phone] .sidebar-tool {
 @keyframes draw { from { stroke-dashoffset: 100; } to { stroke-dashoffset: 0; } }
 @keyframes undraw { from { stroke-dashoffset: 0; } to { stroke-dashoffset: 100; } }
 
-/* The tab on the column's edge: 30 x 60, centred on it and half over it,
+/* The tab on the column's edge: 24 x 40, centred on it and half over it,
    widening under the pointer; the chevron turns, slower than the column moves */
 .toggle {
   position: absolute; z-index: 5; top: 50%; left: 100%;
   display: flex; align-items: center; justify-content: center;
-  width: 30px; height: 60px; margin: -30px 0 0 -15px; padding: 0;
+  width: 24px; height: 40px; margin: -20px 0 0 -12px; padding: 0;
   border: 0; border-radius: 0 8px 8px 0; color: #fff;
   background: var(--accent); box-shadow: 2px 0 8px rgba(0, 0, 0, .3); cursor: pointer;
   transition: background-color .3s ease, width .3s ease, margin .3s ease;
@@ -368,7 +368,7 @@ dardanialabs-sidebar[phone] .sidebar-tool {
   transition: transform .45s cubic-bezier(.5, 0, .2, 1), margin .45s cubic-bezier(.5, 0, .2, 1);
 }
 :host([collapsed]) .toggle::before { margin-left: -4px; transform: rotate(-135deg); }
-.toggle:hover { width: 35px; margin-left: -17px; }
+.toggle:hover { width: 28px; margin-left: -14px; }
 .toggle:hover, .toggle:focus-visible { background: var(--accent-hot); }
 .toggle:focus-visible { outline: 2px solid var(--accent-hot); outline-offset: 2px; }
 
