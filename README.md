@@ -415,7 +415,7 @@ As with `dardanialabs-media.js`, the Vue sites carry a copy at
 The webmail's left column as one element: the DardaniaLabs lockup on top, the
 account under it, the product's own links, a row of tools at the foot.
 
-- **Wide screens:** the crimson tab on its edge folds it to icons. Folding fades the
+- **Wide screens:** the crimson arrow on its edge folds it to icons. Folding fades the
   name and leaves the D where it stands on the 64px rail, drawing itself in again.
   The links fold with the column, in its time: each pill narrows round its icon while
   the label fades, and the foot's tools, which change their layout, step out while it

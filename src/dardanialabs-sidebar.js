@@ -4,7 +4,7 @@
  * on top, the account under it, the product's own links, a row of tools at
  * the foot, and the two ways it gets out of the page's way.
  *
- *   A wide screen folds it to icons with the crimson tab on its edge. Folding
+ *   A wide screen folds it to icons with the crimson arrow on its edge. Folding
  *   fades the name and leaves the D where it stands, on the folded rail's
  *   centre line, drawing itself in again. The links fold with the column, in
  *   its time: each pill narrows round its icon while the label fades, and the
@@ -109,8 +109,12 @@
   // three fifths of the D's height (whose ink runs 5 to 91) on its middle line
   const D = '<path class="mark-l" pathLength="100" d="M32 12 V84 H58"/>'
     + '<path class="mark-c" pathLength="100" d="M32 12 H56 Q88 12 88 47 Q88 84 58 84"/>';
+  const ARROW_POINTS = '0,22.2 9.39,22.2 22.29,48 9.39,73.8 0,73.8 12.9,48';
   const ARROW = '<svg class="arrow" viewBox="0 0 22.29 100" focusable="false" aria-hidden="true">'
-    + '<polygon points="0,22.2 9.39,22.2 22.29,48 9.39,73.8 0,73.8 12.9,48"/></svg>';
+    + `<polygon points="${ARROW_POINTS}"/></svg>`;
+  // The same arrow cropped to its ink: the fold tab is this arrow alone
+  const TAB_ARROW = '<svg viewBox="0 22.2 22.29 51.6" focusable="false" aria-hidden="true">'
+    + `<polygon points="${ARROW_POINTS}"/></svg>`;
 
   const vars = `
     --bg: var(--dardanialabs-sidebar-bg, #121216);
@@ -351,25 +355,23 @@ dardanialabs-sidebar[phone] .sidebar-tool {
 @keyframes draw { from { stroke-dashoffset: 100; } to { stroke-dashoffset: 0; } }
 @keyframes undraw { from { stroke-dashoffset: 0; } to { stroke-dashoffset: 100; } }
 
-/* The tab on the column's edge: 24 x 40, centred on it and half over it,
-   widening under the pointer; the chevron turns, slower than the column moves */
+/* The tab on the column's edge is the brand arrow alone, in the accent: 16 x 37,
+   astride the edge, in a button a little larger for the pointer. It points the
+   way the column will go and turns, slower than the column moves. */
 .toggle {
   position: absolute; z-index: 5; top: 50%; left: 100%;
   display: flex; align-items: center; justify-content: center;
-  width: 24px; height: 40px; margin: -20px 0 0 -12px; padding: 0;
-  border: 0; border-radius: 0 8px 8px 0; color: #fff;
-  background: var(--accent); box-shadow: 2px 0 8px rgba(0, 0, 0, .3); cursor: pointer;
-  transition: background-color .3s ease, width .3s ease, margin .3s ease;
+  width: 24px; height: 40px; margin: -20px 0 0 -10px; padding: 0;
+  border: 0; border-radius: 4px; background: none; color: var(--accent); cursor: pointer;
+  transition: color .3s ease;
 }
-.toggle::before {
-  content: ""; width: 9px; height: 9px; margin-left: 4px;
-  border-left: 2px solid currentColor; border-bottom: 2px solid currentColor;
-  transform: rotate(45deg);
-  transition: transform .45s cubic-bezier(.5, 0, .2, 1), margin .45s cubic-bezier(.5, 0, .2, 1);
+.toggle svg {
+  display: block; width: 16px; height: 37px; fill: currentColor;
+  transform: rotate(180deg);
+  transition: transform .45s cubic-bezier(.5, 0, .2, 1);
 }
-:host([collapsed]) .toggle::before { margin-left: -4px; transform: rotate(-135deg); }
-.toggle:hover { width: 28px; margin-left: -14px; }
-.toggle:hover, .toggle:focus-visible { background: var(--accent-hot); }
+:host([collapsed]) .toggle svg { transform: none; }
+.toggle:hover, .toggle:focus-visible { color: var(--accent-hot); }
 .toggle:focus-visible { outline: 2px solid var(--accent-hot); outline-offset: 2px; }
 
 .scrim { display: none; }
@@ -435,7 +437,7 @@ dardanialabs-sidebar[phone] .sidebar-tool {
 :host([phone]:not([open])) .back svg { transform: none; transition: transform .25s cubic-bezier(.5, 0, .2, 1); }
 
 @media (prefers-reduced-motion: reduce) {
-  :host, .column, .scrim, .word, .mail, .note, .foot, .back, .back svg, .toggle, .toggle::before { transition: none !important; }
+  :host, .column, .scrim, .word, .mail, .note, .foot, .back, .back svg, .toggle, .toggle svg { transition: none !important; }
   .lockup path { animation: none !important; }
 }
 `;
@@ -561,7 +563,7 @@ dardanialabs-sidebar[phone] .sidebar-tool {
           <div class="body" part="body"><slot></slot></div>
           <div class="foot" part="foot"><slot name="foot"></slot></div>
         </div>
-        <button class="toggle" type="button"></button>
+        <button class="toggle" type="button">${TAB_ARROW}</button>
         <div class="scrim"></div>
       `;
       const root = this.shadowRoot;
