@@ -415,18 +415,21 @@ As with `dardanialabs-media.js`, the Vue sites carry a copy at
 The webmail's left column as one element: the DardaniaLabs lockup on top, the
 account under it, the product's own links, a row of tools at the foot.
 
-- **Wide screens:** the arrow in the header, after the name (as on a phone), folds it
-  to icons. Folding fades the name and leaves the D on the 78px rail's centre line, at
-  the phone's size with its arrow beside it, drawing itself in again.
+- **Wide screens:** the red arrow inside the column's edge, on the screen's middle
+  line, folds it to icons. What stands at the foot (its tools, or a child marked
+  `data-dardanialabs-sidebar-foot`) pushes the arrow up, gliding, rather than sit
+  under it. Folding fades the name and moves the D (and the account's initial) with
+  the icons to the 78px rail's centre line, the D at the phone's size, drawing itself
+  in again.
   The links fold with the column, in its time: each pill narrows round its icon while
   the label fades, and the foot's tools, which change their layout, step out while it
   moves (the element marks itself `moving`) and fade back in where it stops. The fold
   is remembered per browser, one choice for wide windows and one for narrow ones
   (under 1200px, folded until opened).
 - **Phones:** the page keeps its width and `<dardanialabs-sidebar-button>` (the D
-  with a small arrow, at the page's top left) opens the column as a drawer under a
+  with a small red arrow, at the page's top left) opens the column as a drawer under a
   scrim. The drawer's D stands exactly where the button's does, so the name grows
-  out of a D that stays put. The arrow after the name, the scrim, the D, a link
+  out of a D that stays put. The red arrow after the name, the scrim, the D, a link
   chosen and Escape close it. A link that opens something over the drawer or
   switches something in place (a menu, the theme) leaves it open when it, or what
   holds it, carries `data-dardanialabs-sidebar-keep`. Focus moves in and back; the

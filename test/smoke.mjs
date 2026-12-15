@@ -149,8 +149,8 @@ for (const c of COMPONENTS) {
   // The fold tab is the brand arrow alone. A mouse click on it leaves no focus behind, so a later
   // key press draws no ring round a tab nobody is on; a key press on it keeps its focus.
   const tab = el.shadowRoot.querySelector('.toggle');
-  check('dardanialabs-sidebar: the fold arrow is the brand arrow, in the header', () =>
-    Boolean(tab.querySelector('svg polygon')) && Boolean(tab.closest('.head')));
+  check('dardanialabs-sidebar: the fold arrow is the brand arrow, on the column\'s edge, out of the header', () =>
+    Boolean(tab.querySelector('svg polygon')) && !tab.closest('.head') && !tab.closest('.column'));
   tab.focus();
   tab.dispatchEvent(new window.MouseEvent('click', { bubbles: true, cancelable: true, detail: 1 }));
   check('dardanialabs-sidebar: a mouse click folds it and leaves no focus on the tab', () =>

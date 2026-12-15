@@ -4,8 +4,9 @@
  * on top, the account under it, the product's own links, a row of tools at
  * the foot, and the two ways it gets out of the page's way.
  *
- *   A wide screen folds it to icons with the arrow in its header, after the
- *   name (after the D when folded), where a phone has its arrow. The D and
+ *   A wide screen folds it to icons with the red arrow inside its edge, on
+ *   the screen's middle line; what stands at the column's foot pushes it up
+ *   rather than sit under it, and it glides there. The D and
  *   the account's initial stand over the links' icons, open or folded: folding
  *   fades the name and moves them, with the icons, to the folded rail's
  *   centre line, the D drawing itself in again. The links fold with the column, in
@@ -51,6 +52,10 @@
  * webmail's) slots them as they are and styles them itself; the default slot
  * lays its children out as a column, so one of them can take the height
  * that is left (flex: 1) and scroll inside itself.
+ *
+ * A child that stands at the column's foot (the webmail's task menu) can
+ * carry data-dardanialabs-sidebar-foot: the fold arrow keeps above it, as it
+ * keeps above the tools slotted as "foot".
  *
  * Whatever is slotted as "account" stands under the address, a line beside
  * the initial (the webmail's "Auto-reply is on"); folded, it goes and a dot
@@ -115,6 +120,9 @@
     + '<path class="mark-c" pathLength="100" d="M32 12 H56 Q88 12 88 47 Q88 84 58 84"/>';
   const ARROW_POINTS = '0,22.2 9.39,22.2 22.29,48 9.39,73.8 0,73.8 12.9,48';
   const ARROW = '<svg class="arrow" viewBox="0 0 22.29 100" focusable="false" aria-hidden="true">'
+    + `<polygon points="${ARROW_POINTS}"/></svg>`;
+  // The same arrow cropped to its ink: the fold arrow is this arrow alone
+  const TAB_ARROW = '<svg viewBox="0 22.2 22.29 51.6" focusable="false" aria-hidden="true">'
     + `<polygon points="${ARROW_POINTS}"/></svg>`;
 
   const vars = `
@@ -359,41 +367,42 @@ dardanialabs-sidebar[phone] .sidebar-tool {
 @keyframes draw { from { stroke-dashoffset: 100; } to { stroke-dashoffset: 0; } }
 @keyframes undraw { from { stroke-dashoffset: 0; } to { stroke-dashoffset: 100; } }
 
-/* The fold arrow sits in the header, as on a phone: open, after the name's last
-   letter, turned round (the phone's close arrow, where the phone has it);
-   folded, after the D. Folded, the D moves to the rail's centre line, over the
-   icons, at the phone's size (--fold-d: the D's middle, --fold-s: the phone's
-   44.8px lockup over this one's 52.5px), its arrow beside it. The arrow rides
-   with the column's edge and turns, slower than the column moves. */
+/* Folded, the D moves to the rail's centre line, over the icons, at the
+   phone's size (--fold-d: the D's middle, --fold-s: the phone's 44.8px lockup
+   over this one's 52.5px). */
 .head { --fold-d: ${CLOSED / 2}px; --fold-s: .85333; }
-.toggle {
-  position: absolute; top: 0; bottom: 0; z-index: 1;
-  left: calc(var(--d-x) - 66 * var(--lock-h) / 120 + (var(--word-end, 488) + 10) * var(--lock-h) / 120);
-  display: flex; align-items: center;
-  padding: 0 6px 0 calc(20 * var(--lock-h) / 120);
-  border: 0; border-radius: 6px; background: none; color: var(--text-hi); cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-  transition: color .3s ease;
-}
-.toggle svg {
-  display: block; width: calc(22.29 * var(--lock-h) / 120); height: calc(100 * var(--lock-h) / 120);
-  transform: rotate(180deg); transform-origin: 50% 48%;
-  transition: transform .45s cubic-bezier(.5, 0, .2, 1);
-}
-.toggle polygon { fill: currentColor; }
-.toggle:hover, .toggle:focus-visible { color: var(--accent-hot); }
-.toggle:focus-visible { outline: 2px solid var(--accent-hot); outline-offset: -2px; }
-/* Folded: the arrow's ink 30 units (the phone's) after the smaller D's */
-:host([collapsed]:not([phone])) .toggle {
-  left: calc(var(--fold-d) + (65 * var(--fold-s) - 20 - 22.29 * (1 - var(--fold-s)) / 2) * var(--lock-h) / 120);
-}
-:host([collapsed]:not([phone])) .toggle svg { transform: scale(var(--fold-s)); }
 :host([collapsed]:not([phone])) .lockup {
   transform: translateX(calc(var(--fold-d) - var(--d-x))) scale(var(--fold-s));
 }
 .lockup { transform-origin: calc(66 * var(--lock-h) / 120) calc(58 * var(--lock-h) / 120); }
 :host([ready]:not([phone])) .lockup { transition: transform ${FOLD}; }
-:host([ready]:not([phone])) .toggle { transition: color .3s ease, left ${FOLD}; }
+
+/* The fold arrow: the brand arrow alone, in the accent, the header's size
+   (9.75 x 22.6), inside the column's edge, its ink 3px clear of the line, in a
+   24 x 40 button that reaches a little over the page. It stands on the
+   screen's middle line; what stands at the foot (--foot-room) pushes it up,
+   the head and the account (--head-room) hold it down, 8px clear of each, and
+   it glides there in the fold's time. It points the way the column will go,
+   rides the column's edge and turns, slower than the column moves. */
+.toggle {
+  position: absolute; z-index: 5; left: calc(100% - 15px);
+  top: clamp(var(--head-room, ${HEAD}px) + 8px, 50% - 20px, 100% - var(--foot-room, 0px) - 48px);
+  display: flex; align-items: center; justify-content: flex-start;
+  width: 24px; height: 40px; padding: 0 0 0 1.25px; box-sizing: border-box;
+  border: 0; border-radius: 4px; background: none; color: var(--accent); cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: color .3s ease;
+}
+.toggle svg {
+  display: block; width: 9.75px; height: 22.6px;
+  transform: rotate(180deg);
+  transition: transform .45s cubic-bezier(.5, 0, .2, 1);
+}
+.toggle polygon { fill: currentColor; }
+:host([collapsed]) .toggle svg { transform: none; }
+.toggle:hover, .toggle:focus-visible { color: var(--accent-hot); }
+.toggle:focus-visible { outline: 2px solid var(--accent-hot); outline-offset: -2px; }
+:host([ready]:not([phone])) .toggle { transition: color .3s ease, top ${FOLD}; }
 
 .scrim { display: none; }
 
@@ -427,7 +436,7 @@ dardanialabs-sidebar[phone] .sidebar-tool {
   display: flex; position: absolute; top: 0; bottom: 0;
   left: calc(var(--d-x) - 66 * var(--lock-h) / 120 + (var(--word-end, 488) + 10) * var(--lock-h) / 120);
   align-items: center; padding: 0 1.5rem 0 calc(20 * var(--lock-h) / 120);
-  background: none; border: 0; color: var(--text-hi); cursor: pointer;
+  background: none; border: 0; color: var(--accent); cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
 .back svg {
@@ -482,6 +491,8 @@ dardanialabs-sidebar[phone] .sidebar-tool {
       this._narrow = null;
       this._locked = false;
       this._overflow = '';
+      // The fold arrow's room, measured again whenever what bounds it changes size
+      this._room = typeof ResizeObserver === 'function' ? new ResizeObserver(() => this._placeToggle()) : null;
     }
 
     // Properties for frameworks that set properties; each reflects to its attribute
@@ -510,6 +521,7 @@ dardanialabs-sidebar[phone] .sidebar-tool {
       document.addEventListener('keydown', this._onKeydown);
       window.addEventListener('resize', this._onResize);
       this._sync();
+      this._watchRoom();
       // Transitions only for what happens after the first paint
       requestAnimationFrame(() => requestAnimationFrame(() => boolAttr(this, 'ready', true)));
     }
@@ -517,6 +529,7 @@ dardanialabs-sidebar[phone] .sidebar-tool {
     disconnectedCallback() {
       document.removeEventListener('keydown', this._onKeydown);
       window.removeEventListener('resize', this._onResize);
+      this._room?.disconnect();
       cancelAnimationFrame(this._resizeFrame);
       this._phoneQuery?.removeEventListener('change', this._onPhoneChange);
       clearTimeout(this._foldingTimer);
@@ -578,13 +591,13 @@ dardanialabs-sidebar[phone] .sidebar-tool {
               </svg>
             </a>
             <button class="back" type="button">${ARROW}</button>
-            <button class="toggle" type="button">${ARROW}</button>
           </div>
           <div class="account" hidden><span class="initial" aria-hidden="true"></span><span class="mail"></span><span class="note"><slot name="account"></slot></span></div>
           <div class="drawer"><slot name="drawer"></slot></div>
           <div class="body" part="body"><slot></slot></div>
           <div class="foot" part="foot"><slot name="foot"></slot></div>
         </div>
+        <button class="toggle" type="button">${TAB_ARROW}</button>
         <div class="scrim"></div>
       `;
       const root = this.shadowRoot;
@@ -628,6 +641,8 @@ dardanialabs-sidebar[phone] .sidebar-tool {
       };
       foot.addEventListener('slotchange', showFoot);
       showFoot();
+      // A child marked as the foot's may come later (a framework's render)
+      root.querySelector('.body slot').addEventListener('slotchange', () => this._watchRoom());
       const note = root.querySelector('slot[name="account"]');
       const showNote = () => root.querySelector('.account').classList.toggle('noted', note.assignedElements().length > 0);
       note.addEventListener('slotchange', showNote);
@@ -677,6 +692,39 @@ dardanialabs-sidebar[phone] .sidebar-tool {
       toggle.title = words;
       toggle.setAttribute('aria-expanded', String(!this.collapsed));
       this.shadowRoot.querySelector('.back').setAttribute('aria-label', this.getAttribute('close-label') || 'Close the menu');
+    }
+
+    // What bounds the fold arrow: the column itself (the window's height), the
+    // head and the account above, the foot's tools and the children marked as
+    // the foot's below
+    _watchRoom() {
+      const room = this._room;
+      if (!room || !this.shadowRoot.firstChild) return;
+      const root = this.shadowRoot;
+      room.disconnect();
+      [this, root.querySelector('.head'), root.querySelector('.account'), root.querySelector('.foot'),
+        ...this.querySelectorAll(':scope > [data-dardanialabs-sidebar-foot]')].forEach((el) => room.observe(el));
+    }
+
+    // The arrow's room, for its CSS to keep it in: how far down the head and the
+    // account reach, and how far up from the column's bottom the foot does
+    _placeToggle() {
+      if (this.phone) return;
+      const root = this.shadowRoot;
+      const column = root.querySelector('.column').getBoundingClientRect();
+      if (!column.height) return;
+      const account = root.querySelector('.account');
+      const above = (account.hidden ? root.querySelector('.head') : account).getBoundingClientRect().bottom - column.top;
+      let below = 0;
+      const box = root.querySelector('.foot');
+      if (box.classList.contains('filled')) below = column.bottom - box.getBoundingClientRect().top;
+      this.querySelectorAll(':scope > [data-dardanialabs-sidebar-foot]').forEach((el) => {
+        const r = el.getBoundingClientRect();
+        if (r.height) below = Math.max(below, column.bottom - r.top);
+      });
+      const toggle = root.querySelector('.toggle');
+      toggle.style.setProperty('--head-room', `${Math.round(above)}px`);
+      toggle.style.setProperty('--foot-room', `${Math.round(below)}px`);
     }
 
     // Where the name ends, in the lockup's units, so the phone's arrow stands
@@ -794,7 +842,7 @@ dardanialabs-sidebar[phone] .sidebar-tool {
   // The D as large as the drawer's lockup draws it (its 44.8px canvas draws a
   // D of 100 units in 37.33px) and where it draws it: its middle (60 and 48
   // hundredths of its canvas) 25px in from the page's edge, on the bar's
-  // middle line. The arrow on the D's canvas, 30 units clear of its ink.
+  // middle line. The arrow on the D's canvas, 30 units clear of its ink, in the accent.
   const BUTTON_CSS = `
 :host {
   ${vars}
@@ -812,7 +860,7 @@ svg.d { display: block; flex: none; width: var(--m); height: var(--m); overflow:
 path { fill: none; stroke-width: 14; }
 .mark-l { stroke: var(--accent); }
 .mark-c { stroke: currentColor; }
-svg.arrow { display: block; flex: none; width: calc(var(--m) * .2229); height: var(--m); margin-left: calc(var(--m) * .25); }
+svg.arrow { display: block; flex: none; width: calc(var(--m) * .2229); height: var(--m); margin-left: calc(var(--m) * .25); color: var(--accent); }
 polygon { fill: currentColor; }
 `;
 
