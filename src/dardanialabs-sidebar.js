@@ -4,9 +4,11 @@
  * on top, the account under it, the product's own links, a row of tools at
  * the foot, and the two ways it gets out of the page's way.
  *
- *   A wide screen folds it to icons with the crimson arrow on its edge. Folding
- *   fades the name and leaves the D where it stands, on the folded rail's
- *   centre line, drawing itself in again. The links fold with the column, in
+ *   A wide screen folds it to icons with the arrow in its header, after the
+ *   name (after the D when folded), where a phone has its arrow. The D and
+ *   the account's initial stand over the links' icons, open or folded: folding
+ *   fades the name and moves them, with the icons, to the folded rail's
+ *   centre line, the D drawing itself in again. The links fold with the column, in
  *   its time: each pill narrows round its icon while the label fades, and the
  *   tools at the foot, which change their layout, step out while it moves and
  *   come back where it stops. The choice is remembered per browser, one for
@@ -74,7 +76,7 @@
  *
  * What it tells the page:
  *   --dardanialabs-sidebar-width on <html>: the column's width beside the page
- *     (252px open, 64px folded, 0 on a phone), for the page's own margin.
+ *     (252px open, 78px folded, 0 on a phone), for the page's own margin.
  *   --dardanialabs-sidebar-fold on <html>: the fold's duration and easing, for
  *     the transition of that margin, so the page moves with the column (0s for
  *     a reader who asks for less motion).
@@ -99,7 +101,9 @@
 
 (() => {
   const OPEN = 252;     // the webmail's 18rem on its 14px root
-  const CLOSED = 64;    // 4.6rem
+  const CLOSED = 78;    // folded: the D on the icons' centre line, its arrow beside it
+  const HEAD = 64;      // the logo band's height, open or folded
+  const ICON_X = 28;    // open, the links' icons' middle: the pill's 17.5px padding and half the 21px icon
   const NARROW = 1200;  // under this, a wide screen starts folded
   // The fold's one time: the column, its links and the page beside it move in it
   const FOLD_MS = 300;
@@ -111,9 +115,6 @@
     + '<path class="mark-c" pathLength="100" d="M32 12 H56 Q88 12 88 47 Q88 84 58 84"/>';
   const ARROW_POINTS = '0,22.2 9.39,22.2 22.29,48 9.39,73.8 0,73.8 12.9,48';
   const ARROW = '<svg class="arrow" viewBox="0 0 22.29 100" focusable="false" aria-hidden="true">'
-    + `<polygon points="${ARROW_POINTS}"/></svg>`;
-  // The same arrow cropped to its ink: the fold tab is this arrow alone
-  const TAB_ARROW = '<svg viewBox="0 22.2 22.29 51.6" focusable="false" aria-hidden="true">'
     + `<polygon points="${ARROW_POINTS}"/></svg>`;
 
   const vars = `
@@ -179,14 +180,14 @@ dardanialabs-sidebar .sidebar-icon {
 dardanialabs-sidebar .sidebar-label { overflow: hidden; text-overflow: ellipsis; }
 
 /* Folded: the pill narrows round its icon, which the padding stands on the
-   rail's centre line (the rail's 63px inside its edge, less the margins and
-   the 21px icon, halved), so the icon slides there rather than jumping. The
+   rail's centre line (half the rail inside its 1px edge, less the 7.7px margin
+   and half the 21px icon), so the icon slides there rather than jumping. The
    width keeps its 100%, which follows the column as it moves. The label
    fades where it stands, and while the column moves or stays folded it keeps
    its width, cut off by the pill's edge rather than squeezed to an ellipsis. */
 dardanialabs-sidebar[collapsed]:not([phone]) .sidebar-item {
   width: calc(100% - 15.4px);
-  margin: 0 7.7px; padding: 0 0 0 13.3px; border-radius: 20px;
+  margin: 0 7.7px; padding: 0 0 0 ${(CLOSED - 1) / 2 - 18.2}px; border-radius: 20px;
 }
 dardanialabs-sidebar[collapsed]:not([phone]) .sidebar-item .sidebar-label { opacity: 0; }
 dardanialabs-sidebar[collapsed]:not([phone]) .sidebar-item .sidebar-label,
@@ -265,11 +266,11 @@ dardanialabs-sidebar[phone] .sidebar-tool {
 
 /* The lockup: its canvas is 560 x 120 and draws the D's ink at x 31-101 and
    y 15-101, so the D's middle is 66 units in and 58 down. --lock-h sizes it
-   and --d-x places that middle: on the folded rail's centre line here. */
+   and --d-x places that middle: over the open links' icons here. */
 .head {
-  --lock-h: 52.5px; --d-x: ${CLOSED / 2}px;
+  --lock-h: 52.5px; --d-x: ${ICON_X}px;
   position: relative; flex: none; display: flex; align-items: center;
-  height: ${CLOSED}px; overflow: hidden;
+  height: ${HEAD}px; overflow: hidden;
 }
 .lockup { display: block; flex: none; margin-left: calc(var(--d-x) - 66 * var(--lock-h) / 120); color: inherit; text-decoration: none; -webkit-tap-highlight-color: transparent; }
 .lockup[href] { cursor: pointer; }
@@ -287,13 +288,16 @@ dardanialabs-sidebar[phone] .sidebar-tool {
 .word.service:empty { display: none; }
 .back { display: none; }
 
-/* The account: an initial on the same centre line as the D, then the address */
+/* The account: an initial on the same centre line as the D, then the address.
+   Folded, it moves with the D to the rail's centre line, in the column's time. */
 .account {
   flex: none; display: flex; align-items: center; gap: 9.8px;
-  height: 40px; padding: 0 10.5px 0 calc(var(--d-x, ${CLOSED / 2}px) - 13.3px);
+  height: 40px; padding: 0 10.5px 0 calc(var(--d-x, ${ICON_X}px) - 13.3px);
   overflow: hidden; white-space: nowrap; color: var(--text-hi); cursor: default;
-  --d-x: ${CLOSED / 2}px;
+  --d-x: ${ICON_X}px;
 }
+:host([collapsed]:not([phone])) .account { --d-x: ${CLOSED / 2}px; }
+:host([ready]:not([phone])) .account { transition: padding-left ${FOLD}; }
 .account[hidden] { display: none; }
 .initial {
   position: relative;
@@ -355,24 +359,41 @@ dardanialabs-sidebar[phone] .sidebar-tool {
 @keyframes draw { from { stroke-dashoffset: 100; } to { stroke-dashoffset: 0; } }
 @keyframes undraw { from { stroke-dashoffset: 0; } to { stroke-dashoffset: 100; } }
 
-/* The tab on the column's edge is the brand arrow alone, in the accent: 16 x 37,
-   astride the edge, in a button a little larger for the pointer. It points the
-   way the column will go and turns, slower than the column moves. */
+/* The fold arrow sits in the header, as on a phone: open, after the name's last
+   letter, turned round (the phone's close arrow, where the phone has it);
+   folded, after the D. Folded, the D moves to the rail's centre line, over the
+   icons, at the phone's size (--fold-d: the D's middle, --fold-s: the phone's
+   44.8px lockup over this one's 52.5px), its arrow beside it. The arrow rides
+   with the column's edge and turns, slower than the column moves. */
+.head { --fold-d: ${CLOSED / 2}px; --fold-s: .85333; }
 .toggle {
-  position: absolute; z-index: 5; top: 50%; left: 100%;
-  display: flex; align-items: center; justify-content: center;
-  width: 24px; height: 40px; margin: -20px 0 0 -10px; padding: 0;
-  border: 0; border-radius: 4px; background: none; color: var(--accent); cursor: pointer;
+  position: absolute; top: 0; bottom: 0; z-index: 1;
+  left: calc(var(--d-x) - 66 * var(--lock-h) / 120 + (var(--word-end, 488) + 10) * var(--lock-h) / 120);
+  display: flex; align-items: center;
+  padding: 0 6px 0 calc(20 * var(--lock-h) / 120);
+  border: 0; border-radius: 6px; background: none; color: var(--text-hi); cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
   transition: color .3s ease;
 }
 .toggle svg {
-  display: block; width: 16px; height: 37px; fill: currentColor;
-  transform: rotate(180deg);
+  display: block; width: calc(22.29 * var(--lock-h) / 120); height: calc(100 * var(--lock-h) / 120);
+  transform: rotate(180deg); transform-origin: 50% 48%;
   transition: transform .45s cubic-bezier(.5, 0, .2, 1);
 }
-:host([collapsed]) .toggle svg { transform: none; }
+.toggle polygon { fill: currentColor; }
 .toggle:hover, .toggle:focus-visible { color: var(--accent-hot); }
-.toggle:focus-visible { outline: 2px solid var(--accent-hot); outline-offset: 2px; }
+.toggle:focus-visible { outline: 2px solid var(--accent-hot); outline-offset: -2px; }
+/* Folded: the arrow's ink 30 units (the phone's) after the smaller D's */
+:host([collapsed]:not([phone])) .toggle {
+  left: calc(var(--fold-d) + (65 * var(--fold-s) - 20 - 22.29 * (1 - var(--fold-s)) / 2) * var(--lock-h) / 120);
+}
+:host([collapsed]:not([phone])) .toggle svg { transform: scale(var(--fold-s)); }
+:host([collapsed]:not([phone])) .lockup {
+  transform: translateX(calc(var(--fold-d) - var(--d-x))) scale(var(--fold-s));
+}
+.lockup { transform-origin: calc(66 * var(--lock-h) / 120) calc(58 * var(--lock-h) / 120); }
+:host([ready]:not([phone])) .lockup { transition: transform ${FOLD}; }
+:host([ready]:not([phone])) .toggle { transition: color .3s ease, left ${FOLD}; }
 
 .scrim { display: none; }
 
@@ -437,7 +458,7 @@ dardanialabs-sidebar[phone] .sidebar-tool {
 :host([phone]:not([open])) .back svg { transform: none; transition: transform .25s cubic-bezier(.5, 0, .2, 1); }
 
 @media (prefers-reduced-motion: reduce) {
-  :host, .column, .scrim, .word, .mail, .note, .foot, .back, .back svg, .toggle, .toggle svg { transition: none !important; }
+  :host, .column, .scrim, .word, .mail, .note, .foot, .back, .back svg, .toggle, .toggle svg, .lockup, .account { transition: none !important; }
   .lockup path { animation: none !important; }
 }
 `;
@@ -557,13 +578,13 @@ dardanialabs-sidebar[phone] .sidebar-tool {
               </svg>
             </a>
             <button class="back" type="button">${ARROW}</button>
+            <button class="toggle" type="button">${ARROW}</button>
           </div>
           <div class="account" hidden><span class="initial" aria-hidden="true"></span><span class="mail"></span><span class="note"><slot name="account"></slot></span></div>
           <div class="drawer"><slot name="drawer"></slot></div>
           <div class="body" part="body"><slot></slot></div>
           <div class="foot" part="foot"><slot name="foot"></slot></div>
         </div>
-        <button class="toggle" type="button">${TAB_ARROW}</button>
         <div class="scrim"></div>
       `;
       const root = this.shadowRoot;

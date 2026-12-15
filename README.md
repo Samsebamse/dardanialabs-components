@@ -415,8 +415,9 @@ As with `dardanialabs-media.js`, the Vue sites carry a copy at
 The webmail's left column as one element: the DardaniaLabs lockup on top, the
 account under it, the product's own links, a row of tools at the foot.
 
-- **Wide screens:** the crimson arrow on its edge folds it to icons. Folding fades the
-  name and leaves the D where it stands on the 64px rail, drawing itself in again.
+- **Wide screens:** the arrow in the header, after the name (as on a phone), folds it
+  to icons. Folding fades the name and leaves the D on the 78px rail's centre line, at
+  the phone's size with its arrow beside it, drawing itself in again.
   The links fold with the column, in its time: each pill narrows round its icon while
   the label fades, and the foot's tools, which change their layout, step out while it
   moves (the element marks itself `moving`) and fade back in where it stops. The fold
@@ -470,7 +471,7 @@ account under it, the product's own links, a row of tools at the foot.
   - `phone-max`: the widest phone window, default 767;
   - `collapsed` and `open`: reflected states;
   - `fold-label`, `unfold-label` and `close-label`: the controls' words.
-- **It tells the page** `--dardanialabs-sidebar-width` on `<html>` (252px, 64px, or
+- **It tells the page** `--dardanialabs-sidebar-width` on `<html>` (252px, 78px, or
   0 on a phone) and `--dardanialabs-sidebar-fold`, the fold's duration and easing
   (`0s` for a reader who asks for less motion), for the transition of the page's own
   margin: `transition: margin-left var(--dardanialabs-sidebar-fold)`. It fires
