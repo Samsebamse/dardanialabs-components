@@ -379,16 +379,18 @@ dardanialabs-sidebar[phone] .sidebar-tool {
 
 /* The fold arrow: the brand arrow alone, in the accent, the header's size
    (9.75 x 22.6), inside the column's edge, its ink 3px clear of the line, in a
-   24 x 40 button that reaches a little over the page. It stands on the
+   24 x 40 button that ends at the column's edge: a button reaching over the
+   page widened the column's layer, and a graphics card left an old frame of
+   the column's edge there, a second line beside it. It stands on the
    screen's middle line; what stands at the foot (--foot-room) pushes it up,
    the head and the account (--head-room) hold it down, 8px clear of each, and
    it glides there in the fold's time. It points the way the column will go,
    rides the column's edge and turns, slower than the column moves. */
 .toggle {
-  position: absolute; z-index: 5; left: calc(100% - 15px);
+  position: absolute; z-index: 5; left: calc(100% - 24px);
   top: clamp(var(--head-room, ${HEAD}px) + 8px, 50% - 20px, 100% - var(--foot-room, 0px) - 48px);
   display: flex; align-items: center; justify-content: flex-start;
-  width: 24px; height: 40px; padding: 0 0 0 1.25px; box-sizing: border-box;
+  width: 24px; height: 40px; padding: 0 0 0 10.25px; box-sizing: border-box;
   border: 0; border-radius: 4px; background: none; color: var(--accent); cursor: pointer;
   -webkit-tap-highlight-color: transparent;
   transition: color .3s ease;
