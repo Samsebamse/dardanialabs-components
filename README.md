@@ -459,12 +459,16 @@ account under it, the product's own links, a row of tools at the foot.
   `active` or `aria-current="page"`. A product with links of its own markup (the
   webmail's Roundcube menus) slots them as they are and styles them itself: the
   default slot lays its children out as a column, so one of them can take the
-  height that is left (`flex: 1`) and scroll inside itself.
+  height that is left (`flex: 1`) and scroll inside itself. Links that do not fit
+  scroll under a thin bar in the column's own colours.
 - **The account line:** whatever is slotted as `account` stands under the address,
   beside the initial (the webmail's "Auto-reply is on"). Folded, it goes, and a dot
   on the initial keeps saying there is something.
 - **Attributes** (each also a reflecting property):
   - `account`: the address under the logo;
+  - `account-href`: where the account line leads (the Panel's Profile), from the initial
+    and the address alike; on a phone it also puts the drawer away. Without one the line
+    only says who is signed in. `account-current` marks it as the page open;
   - `home`: where the logo leads (the Panel's Overview), open or folded; on a phone
     it also puts the drawer away. Without one the logo is the name only, and a
     phone's D just closes the drawer;
@@ -482,7 +486,8 @@ account under it, the product's own links, a row of tools at the foot.
   `{ collapsed, open, phone }`. Elements carrying `data-dardanialabs-sidebar-page` go
   inert under the open drawer. With a `home`, choosing the logo fires
   `dardanialabs-sidebar-home` with `{ href }`: a page whose router goes there itself
-  cancels it (`preventDefault()`), and the browser loads nothing.
+  cancels it (`preventDefault()`), and the browser loads nothing. The account line with an
+  `account-href` fires `dardanialabs-sidebar-account` the same way.
 - **Theming:**
   - colours: `--dardanialabs-sidebar-bg`, `-line`, `-text`, `-text-hi`, `-hover`,
     `-selected`, `--dardanialabs-accent` and `--dardanialabs-accent-hot`; the

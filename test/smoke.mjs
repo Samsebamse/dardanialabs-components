@@ -235,6 +235,32 @@ for (const c of COMPONENTS) {
   check('dardanialabs-sidebar: a home taken away leaves the name only again', () =>
     !lockup.hasAttribute('href') && lockup.getAttribute('role') === 'img');
 
+  // The account line: who is signed in only, without an account-href; with one, a link there from the initial and the
+  // address, told and cancelled as the home is; a line slotted under the address stays its own
+  const line = el.shadowRoot.querySelector('.account');
+  const way = line.querySelector('.way');
+  const address = line.querySelector('.mail');
+  check('dardanialabs-sidebar: without an account-href the account line leads nowhere', () =>
+    way.hidden && !way.hasAttribute('href') && !address.hasAttribute('aria-hidden'));
+  el.accountHref = '/profile';
+  check('dardanialabs-sidebar: .accountHref reflects, and the line links there, named by the address, once', () =>
+    el.getAttribute('account-href') === '/profile' && !way.hidden && way.getAttribute('href') === '/profile'
+    && way.getAttribute('aria-label') === el.account && address.getAttribute('aria-hidden') === 'true' && !way.hasAttribute('aria-current'));
+  el.accountCurrent = true;
+  check('dardanialabs-sidebar: .accountCurrent marks it as the page open', () => el.hasAttribute('account-current') && way.getAttribute('aria-current') === 'page');
+  const accounts = [];
+  const onAccount = (event) => { accounts.push(event.detail.href); event.preventDefault(); };
+  el.addEventListener('dardanialabs-sidebar-account', onAccount);
+  el.open = true;
+  const toProfile = new window.MouseEvent('click', { bubbles: true, cancelable: true, composed: true });
+  way.dispatchEvent(toProfile);
+  check('dardanialabs-sidebar: the account line chosen tells the page its address, and closes the drawer', () =>
+    accounts.join() === '/profile' && toProfile.defaultPrevented && el.open === false);
+  el.removeEventListener('dardanialabs-sidebar-account', onAccount);
+  el.accountCurrent = false;
+  el.accountHref = '';
+  check('dardanialabs-sidebar: an account-href taken away leaves the line only again', () => way.hidden && !way.hasAttribute('href') && !address.hasAttribute('aria-hidden'));
+
   // The service word: none without the attribute; with it, capitals under the name and in the
   // lockup's spoken name; the name stays the first .word, which the phone's arrow measures
   const serviceWord = el.shadowRoot.querySelector('.service');

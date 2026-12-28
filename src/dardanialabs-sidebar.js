@@ -63,6 +63,11 @@
  *
  * Attributes (each also a property, for frameworks that set properties):
  *   account       the address under the lockup; none, no account line
+ *   account-href  where the account line leads (the Panel's Profile), from the
+ *                 initial and the address alike; on a phone it also puts the
+ *                 drawer away. None, the line only says who is signed in
+ *   account-current
+ *                 the page it leads to is the one open: marked as a link's is
  *   home          where the lockup leads (the Panel's Overview), open or
  *                 folded; on a phone it also puts the drawer away. None, the
  *                 lockup is the name only, and a phone's D just closes it
@@ -89,6 +94,7 @@
  *   dardanialabs-sidebar-home event, detail { href }, as the lockup is chosen
  *     with a home: a page whose router goes there itself cancels it
  *     (preventDefault), and the browser then loads nothing.
+ *   dardanialabs-sidebar-account event, the same for the account line.
  *   While the drawer is open, elements carrying data-dardanialabs-sidebar-page
  *   are inert, so the keyboard cannot wander under the scrim, and the page
  *   does not scroll.
@@ -304,6 +310,21 @@ dardanialabs-sidebar[phone] .sidebar-tool {
   overflow: hidden; white-space: nowrap; color: var(--text-hi); cursor: default;
   --d-x: ${ICON_X}px;
 }
+/* Where the account line leads: a pill as the links' are, the whole line's, under the initial and the address,
+   which let the pointer through to it. The line slotted under the address stays above it. */
+.account { position: relative; }
+.way {
+  position: absolute; inset: 0 10.5px 0 0; border-radius: 0 20px 20px 0;
+  -webkit-tap-highlight-color: transparent;
+}
+.way[hidden] { display: none; }
+.way:hover, .way:focus-visible { background: var(--hover); outline: none; }
+.way:focus-visible { box-shadow: inset 0 0 0 2px var(--accent-hot); }
+.way[aria-current] { background: var(--selected); }
+.way:not([hidden]) ~ .initial, .way:not([hidden]) ~ .mail { position: relative; pointer-events: none; }
+.note { position: relative; }
+:host([collapsed]:not([phone])) .way { inset: 0 7.7px; border-radius: 20px; }
+:host([ready]:not([phone])) .way { transition: inset ${FOLD}, border-radius ${FOLD}; }
 :host([collapsed]:not([phone])) .account { --d-x: ${CLOSED / 2}px; }
 :host([ready]:not([phone])) .account { transition: padding-left ${FOLD}; }
 .account[hidden] { display: none; }
@@ -339,6 +360,17 @@ dardanialabs-sidebar[phone] .sidebar-tool {
   flex: 1; min-height: 0; padding: 8px 0;
   overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain;
   display: flex; flex-direction: column;
+}
+/* More links than fit: a thin bar in the column's own colours, where the browser's
+   would be broad and white. A phone's own lies over the links and stays. */
+:host(:not([phone])) .body::-webkit-scrollbar { width: 7px; }
+:host(:not([phone])) .body::-webkit-scrollbar-track { background: transparent; }
+:host(:not([phone])) .body::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--text) 40%, transparent); border-radius: 4px;
+}
+:host(:not([phone])) .body::-webkit-scrollbar-thumb:hover { background: color-mix(in srgb, var(--text) 75%, transparent); }
+@supports not selector(::-webkit-scrollbar) {
+  .body { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--text) 40%, transparent) transparent; }
 }
 .foot {
   flex: none; display: flex; height: 60.2px; padding: 0 7px; margin: 4.2px 0;
@@ -469,7 +501,7 @@ dardanialabs-sidebar[phone] .sidebar-tool {
 :host([phone]:not([open])) .back svg { transform: none; transition: transform .25s cubic-bezier(.5, 0, .2, 1); }
 
 @media (prefers-reduced-motion: reduce) {
-  :host, .column, .scrim, .word, .mail, .note, .foot, .back, .back svg, .toggle, .toggle svg, .lockup, .account { transition: none !important; }
+  :host, .column, .scrim, .word, .mail, .note, .foot, .back, .back svg, .toggle, .toggle svg, .lockup, .account, .way { transition: none !important; }
   .lockup path { animation: none !important; }
 }
 `;
@@ -478,7 +510,7 @@ dardanialabs-sidebar[phone] .sidebar-tool {
 
   class DardaniaLabsSidebar extends HTMLElement {
     static get observedAttributes() {
-      return ['account', 'home', 'service', 'collapsed', 'open', 'phone-max', 'fold-label', 'unfold-label', 'close-label'];
+      return ['account', 'account-href', 'account-current', 'home', 'service', 'collapsed', 'open', 'phone-max', 'fold-label', 'unfold-label', 'close-label'];
     }
 
     constructor() {
@@ -500,6 +532,10 @@ dardanialabs-sidebar[phone] .sidebar-tool {
     // Properties for frameworks that set properties; each reflects to its attribute
     get account() { return this.getAttribute('account') || ''; }
     set account(v) { v ? this.setAttribute('account', v) : this.removeAttribute('account'); }
+    get accountHref() { return this.getAttribute('account-href') || ''; }
+    set accountHref(v) { v ? this.setAttribute('account-href', v) : this.removeAttribute('account-href'); }
+    get accountCurrent() { return this.hasAttribute('account-current'); }
+    set accountCurrent(v) { boolAttr(this, 'account-current', v); }
     get home() { return this.getAttribute('home') || ''; }
     set home(v) { v ? this.setAttribute('home', v) : this.removeAttribute('home'); }
     get service() { return this.getAttribute('service') || ''; }
@@ -542,7 +578,7 @@ dardanialabs-sidebar[phone] .sidebar-tool {
 
     attributeChangedCallback(name, oldValue, newValue) {
       if (oldValue === newValue || !this.shadowRoot.firstChild) return;
-      if (name === 'account') this._renderAccount();
+      if (name.startsWith('account')) this._renderAccount();
       else if (name === 'home') this._renderHome();
       else if (name === 'service') this._renderService();
       else if (name === 'phone-max') { this._watchPhone(); this._sync(); }
@@ -594,7 +630,7 @@ dardanialabs-sidebar[phone] .sidebar-tool {
             </a>
             <button class="back" type="button">${ARROW}</button>
           </div>
-          <div class="account" hidden><span class="initial" aria-hidden="true"></span><span class="mail"></span><span class="note"><slot name="account"></slot></span></div>
+          <div class="account" hidden><a class="way" hidden></a><span class="initial" aria-hidden="true"></span><span class="mail"></span><span class="note"><slot name="account"></slot></span></div>
           <div class="drawer"><slot name="drawer"></slot></div>
           <div class="body" part="body"><slot></slot></div>
           <div class="foot" part="foot"><slot name="foot"></slot></div>
@@ -611,21 +647,19 @@ dardanialabs-sidebar[phone] .sidebar-tool {
       });
       root.querySelector('.back').addEventListener('click', () => this.toggleDrawer(false));
       root.querySelector('.scrim').addEventListener('click', () => this.toggleDrawer(false));
-      // The D that opened the drawer closes it: the lockup's D stands where the button's was.
-      // With a home it leads there too; a router that goes there itself cancels the event, and
-      // the link then loads nothing. A click with a key held, or not the main button, is the
-      // browser's own (a new tab).
-      root.querySelector('.lockup').addEventListener('click', (event) => {
+      // The lockup and the account line lead where they are told to, and a phone's drawer goes as
+      // either is chosen. A router that goes there itself cancels the event, and the link then loads
+      // nothing. A click with a key held, or not the main button, is the browser's own (a new tab).
+      const leads = (selector, name, where) => root.querySelector(selector).addEventListener('click', (event) => {
         if (this.phone) this.toggleDrawer(false);
-        if (!this.home || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-        const home = new CustomEvent('dardanialabs-sidebar-home', {
-          bubbles: true,
-          composed: true,
-          cancelable: true,
-          detail: { href: this.home },
-        });
-        if (!this.dispatchEvent(home)) event.preventDefault();
+        const href = where();
+        if (!href || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        const told = new CustomEvent(name, { bubbles: true, composed: true, cancelable: true, detail: { href } });
+        if (!this.dispatchEvent(told)) event.preventDefault();
       });
+      // The D that opened the drawer closes it, with a home or without: it stands where the button's was
+      leads('.lockup', 'dardanialabs-sidebar-home', () => this.home);
+      leads('.way', 'dardanialabs-sidebar-account', () => this.accountHref);
       // A link chosen puts the drawer away, whatever its href says (the webmail's
       // contact groups are "#" and a handler); one marked to keep it (a menu
       // opening over it, a switch) leaves it open. Heard on the way down, so a
@@ -663,7 +697,17 @@ dardanialabs-sidebar[phone] .sidebar-tool {
       account.hidden = !mail;
       account.title = mail;
       account.querySelector('.initial').textContent = mail ? mail.charAt(0).toUpperCase() : '';
-      account.querySelector('.mail').textContent = mail;
+      const address = account.querySelector('.mail');
+      address.textContent = mail;
+      // A link says the address itself, so it is read out once
+      const way = account.querySelector('.way');
+      const href = this.accountHref;
+      way.hidden = !href;
+      const say = (el, name, value) => (value ? el.setAttribute(name, value) : el.removeAttribute(name));
+      say(way, 'href', href);
+      say(way, 'aria-label', href && mail);
+      say(way, 'aria-current', href && this.accountCurrent && 'page');
+      say(address, 'aria-hidden', href && 'true');
     }
 
     // A link with a home; without one, the name only (no href: not a link, out of the tab order)
