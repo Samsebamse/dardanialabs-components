@@ -4,9 +4,12 @@
  * on top, the account under it, the product's own links, a row of tools at
  * the foot, and the two ways it gets out of the page's way.
  *
- *   A wide screen folds it to icons with the red arrow inside its edge, on
- *   the screen's middle line; what stands at the column's foot pushes it up
- *   rather than sit under it, and it glides there. The D and
+ *   A wide screen folds it to icons with the fold arrow. It stands on the
+ *   column's edge, astride its line, on the screen's middle line; what
+ *   stands at the column's foot pushes it up rather than sit under it, and it
+ *   glides there. With arrow="top" it stands by the logo instead, as a phone's
+ *   does: after the name, and folded after the D. A click on the logo folds
+ *   and unfolds the column too, wherever the arrow stands. The D and
  *   the account's initial stand over the links' icons, open or folded: folding
  *   fades the name and moves them, with the icons, to the folded rail's
  *   centre line, the D drawing itself in again. The links fold with the column, in
@@ -54,8 +57,8 @@
  * that is left (flex: 1) and scroll inside itself.
  *
  * A child that stands at the column's foot (the webmail's task menu) can
- * carry data-dardanialabs-sidebar-foot: the fold arrow keeps above it, as it
- * keeps above the tools slotted as "foot".
+ * carry data-dardanialabs-sidebar-foot: the fold arrow on the edge keeps
+ * above it, as it keeps above the tools slotted as "foot".
  *
  * Whatever is slotted as "account" stands under the address, a line beside
  * the initial (the webmail's "Auto-reply is on"); folded, it goes and a dot
@@ -68,11 +71,11 @@
  *                 drawer away. None, the line only says who is signed in
  *   account-current
  *                 the page it leads to is the one open: marked as a link's is
- *   home          where the lockup leads (the Panel's Overview), open or
- *                 folded; on a phone it also puts the drawer away. None, the
- *                 lockup is the name only, and a phone's D just closes it
  *   service       the product's word under the name, in grey capitals
  *                 ("Panel", "Webmail"); none, the plain lockup
+ *   arrow         where a wide screen's fold arrow stands: "edge", on the
+ *                 column's edge at mid-height (the default), or "top", by the
+ *                 logo. A phone's stands by the logo either way
  *   remember      a key for keeping the wide screen's fold in localStorage
  *   phone-max     the widest window that counts as a phone, px (default 767)
  *   collapsed     folded to icons, on a wide screen (reflected)
@@ -91,10 +94,9 @@
  *     the transition of that margin, so the page moves with the column (0s for
  *     a reader who asks for less motion).
  *   dardanialabs-sidebar-change event, detail { collapsed, open, phone }.
- *   dardanialabs-sidebar-home event, detail { href }, as the lockup is chosen
- *     with a home: a page whose router goes there itself cancels it
- *     (preventDefault), and the browser then loads nothing.
- *   dardanialabs-sidebar-account event, the same for the account line.
+ *   dardanialabs-sidebar-account event, detail { href }, as the account line is
+ *     chosen with an account-href: a page whose router goes there itself
+ *     cancels it (preventDefault), and the browser then loads nothing.
  *   While the drawer is open, elements carrying data-dardanialabs-sidebar-page
  *   are inert, so the keyboard cannot wander under the scrim, and the page
  *   does not scroll.
@@ -104,8 +106,11 @@
  *   --dardanialabs-sidebar-initial   the account's initial (default the hot accent)
  *   --dardanialabs-sidebar-note      the dot of a folded account line (default green)
  *   --dardanialabs-sidebar-service   the service word (default the column's text)
+ *   --dardanialabs-sidebar-arrow     the arrows, a phone's too (default the accent), and
+ *   --dardanialabs-sidebar-arrow-hot the fold arrow under the pointer (default the hot accent)
  *   --dardanialabs-accent, --dardanialabs-accent-hot
  *   --dardanialabs-sidebar-bar   the phone's top bar height (default 56px)
+ * The phone's menu button reads the same ones, so they are set where both inherit them.
  * The element sets no font of its own: the page's, inherited from where the
  * element stands, is the column's and its links'.
  */
@@ -127,7 +132,7 @@
   const ARROW_POINTS = '0,22.2 9.39,22.2 22.29,48 9.39,73.8 0,73.8 12.9,48';
   const ARROW = '<svg class="arrow" viewBox="0 0 22.29 100" focusable="false" aria-hidden="true">'
     + `<polygon points="${ARROW_POINTS}"/></svg>`;
-  // The same arrow cropped to its ink: the fold arrow is this arrow alone
+  // The same arrow cropped to its ink: the fold arrow is this arrow alone, wherever it stands
   const TAB_ARROW = '<svg viewBox="0 22.2 22.29 51.6" focusable="false" aria-hidden="true">'
     + `<polygon points="${ARROW_POINTS}"/></svg>`;
 
@@ -140,6 +145,8 @@
     --selected: var(--dardanialabs-sidebar-selected, #22222a);
     --accent: var(--dardanialabs-accent, #d42b2b);
     --accent-hot: var(--dardanialabs-accent-hot, #ff4444);
+    --arrow: var(--dardanialabs-sidebar-arrow, var(--accent));
+    --arrow-hot: var(--dardanialabs-sidebar-arrow-hot, var(--accent-hot));
     --initial: var(--dardanialabs-sidebar-initial, var(--accent-hot));
     --note: var(--dardanialabs-sidebar-note, #3fb864);
     --service: var(--dardanialabs-sidebar-service, var(--text));
@@ -286,9 +293,10 @@ dardanialabs-sidebar[phone] .sidebar-tool {
   position: relative; flex: none; display: flex; align-items: center;
   height: ${HEAD}px; overflow: hidden;
 }
-.lockup { display: block; flex: none; margin-left: calc(var(--d-x) - 66 * var(--lock-h) / 120); color: inherit; text-decoration: none; -webkit-tap-highlight-color: transparent; }
-.lockup[href] { cursor: pointer; }
-.lockup:focus-visible { outline: 2px solid var(--accent-hot); outline-offset: -2px; border-radius: 6px; }
+.lockup {
+  display: block; flex: none; margin-left: calc(var(--d-x) - 66 * var(--lock-h) / 120);
+  cursor: pointer; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent;
+}
 .lockup svg { display: block; height: var(--lock-h); width: auto; overflow: visible; }
 .lockup path { fill: none; stroke-width: 14; stroke-dasharray: 100; stroke-dashoffset: 0; }
 .mark-l { stroke: var(--accent); }
@@ -409,34 +417,57 @@ dardanialabs-sidebar[phone] .sidebar-tool {
 .lockup { transform-origin: calc(66 * var(--lock-h) / 120) calc(58 * var(--lock-h) / 120); }
 :host([ready]:not([phone])) .lockup { transition: transform ${FOLD}; }
 
-/* The fold arrow: the brand arrow alone, in the accent, the header's size
-   (9.75 x 22.6), inside the column's edge, its ink 3px clear of the line, in a
-   24 x 40 button that ends at the column's edge: a button reaching over the
-   page widened the column's layer, and a graphics card left an old frame of
-   the column's edge there, a second line beside it. It stands on the
-   screen's middle line; what stands at the foot (--foot-room) pushes it up,
-   the head and the account (--head-room) hold it down, 8px clear of each, and
-   it glides there in the fold's time. It points the way the column will go,
-   rides the column's edge and turns, slower than the column moves. */
+/* The fold arrow: the brand arrow alone, in a colour of its own (--arrow). It
+   points the way the column will go, moves with the column, and turns, slower
+   than the column moves. */
 .toggle {
-  position: absolute; z-index: 5; left: calc(100% - 24px);
-  top: clamp(var(--head-room, ${HEAD}px) + 8px, 50% - 20px, 100% - var(--foot-room, 0px) - 48px);
-  display: flex; align-items: center; justify-content: flex-start;
-  width: 24px; height: 40px; padding: 0 0 0 10.25px; box-sizing: border-box;
-  border: 0; border-radius: 4px; background: none; color: var(--accent); cursor: pointer;
+  position: absolute; z-index: 5;
+  display: flex; align-items: center; box-sizing: border-box; padding: 0;
+  border: 0; border-radius: 4px; background: none; color: var(--arrow); cursor: pointer;
   -webkit-tap-highlight-color: transparent;
   transition: color .3s ease;
 }
 .toggle svg {
-  display: block; width: 9.75px; height: 22.6px;
+  display: block;
   transform: rotate(180deg);
   transition: transform .45s cubic-bezier(.5, 0, .2, 1);
 }
 .toggle polygon { fill: currentColor; }
 :host([collapsed]) .toggle svg { transform: none; }
-.toggle:hover, .toggle:focus-visible { color: var(--accent-hot); }
-.toggle:focus-visible { outline: 2px solid var(--accent-hot); outline-offset: -2px; }
-:host([ready]:not([phone])) .toggle { transition: color .3s ease, top ${FOLD}; }
+.toggle:hover, .toggle:focus-visible { color: var(--arrow-hot); }
+.toggle:focus-visible { outline: 2px solid var(--accent-hot); }
+:host([ready]:not([phone])) .toggle { transition: color .3s ease, top ${FOLD}, left ${FOLD}; }
+
+/* On the edge: 16 x 37, astride the line, 10px of it over the page. Its
+   24 x 40 button reaches no further out than the arrow itself, so the page
+   keeps its clicks. It stands on the screen's middle line; what stands at the foot
+   (--foot-room) pushes it up, the head and the account (--head-room) hold it
+   down, 8px clear of each, and it glides there in the fold's time.
+   It is drawn on a layer of its own (will-change): on the column's, what
+   reached over the page widened that layer, and a graphics card left an old
+   frame of the column's edge there, a second line beside it. */
+:host(:not([arrow="top"])) .toggle {
+  left: calc(100% - 14px);
+  top: clamp(var(--head-room, ${HEAD}px) + 8px, 50% - 20px, 100% - var(--foot-room, 0px) - 48px);
+  justify-content: flex-end; width: 24px; height: 40px;
+  will-change: transform;
+}
+:host(:not([arrow="top"])) .toggle svg { width: 16px; height: 37px; }
+
+/* By the logo: the header's own, at the header's size, on the D's middle line,
+   30 of the lockup's units clear of the name's last letter (--word-end), as a
+   phone's is; folded, as far after the smaller D. */
+:host([arrow="top"]) .toggle {
+  top: 0; bottom: 0;
+  left: calc(var(--d-x) - 66 * var(--lock-h) / 120 + (var(--word-end, 488) + 10) * var(--lock-h) / 120);
+  padding: 0 6px calc(4 * var(--lock-h) / 120) calc(20 * var(--lock-h) / 120);
+}
+:host([arrow="top"]) .toggle svg { width: calc(22.29 * var(--lock-h) / 120); height: calc(51.6 * var(--lock-h) / 120); }
+:host([arrow="top"]) .toggle:focus-visible { outline-offset: -2px; }
+:host([arrow="top"][collapsed]) .toggle {
+  left: calc(var(--fold-d) + (65 * var(--fold-s) - 20 - 22.29 * (1 - var(--fold-s)) / 2) * var(--lock-h) / 120);
+}
+:host([arrow="top"][collapsed]) .toggle svg { transform: scale(var(--fold-s)); }
 
 .scrim { display: none; }
 
@@ -459,7 +490,6 @@ dardanialabs-sidebar[phone] .sidebar-tool {
    menu button draws its own, at the same size */
 :host([phone]) .head { --lock-h: 44.8px; --d-x: 25px; height: var(--bar); }
 :host([phone]) .account { --d-x: 25px; }
-:host([phone]) .lockup { cursor: pointer; }
 :host([phone]) .drawer { display: block; }
 
 /* The arrow after the name's last letter (--word-end, in the lockup's units),
@@ -470,7 +500,7 @@ dardanialabs-sidebar[phone] .sidebar-tool {
   display: flex; position: absolute; top: 0; bottom: 0;
   left: calc(var(--d-x) - 66 * var(--lock-h) / 120 + (var(--word-end, 488) + 10) * var(--lock-h) / 120);
   align-items: center; padding: 0 1.5rem 0 calc(20 * var(--lock-h) / 120);
-  background: none; border: 0; color: var(--accent); cursor: pointer;
+  background: none; border: 0; color: var(--arrow); cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
 .back svg {
@@ -510,7 +540,7 @@ dardanialabs-sidebar[phone] .sidebar-tool {
 
   class DardaniaLabsSidebar extends HTMLElement {
     static get observedAttributes() {
-      return ['account', 'account-href', 'account-current', 'home', 'service', 'collapsed', 'open', 'phone-max', 'fold-label', 'unfold-label', 'close-label'];
+      return ['account', 'account-href', 'account-current', 'service', 'arrow', 'collapsed', 'open', 'phone-max', 'fold-label', 'unfold-label', 'close-label'];
     }
 
     constructor() {
@@ -536,10 +566,10 @@ dardanialabs-sidebar[phone] .sidebar-tool {
     set accountHref(v) { v ? this.setAttribute('account-href', v) : this.removeAttribute('account-href'); }
     get accountCurrent() { return this.hasAttribute('account-current'); }
     set accountCurrent(v) { boolAttr(this, 'account-current', v); }
-    get home() { return this.getAttribute('home') || ''; }
-    set home(v) { v ? this.setAttribute('home', v) : this.removeAttribute('home'); }
     get service() { return this.getAttribute('service') || ''; }
     set service(v) { v ? this.setAttribute('service', v) : this.removeAttribute('service'); }
+    get arrow() { return this.getAttribute('arrow') === 'top' ? 'top' : 'edge'; }
+    set arrow(v) { v ? this.setAttribute('arrow', v) : this.removeAttribute('arrow'); }
     get remember() { return this.getAttribute('remember') || ''; }
     set remember(v) { v ? this.setAttribute('remember', v) : this.removeAttribute('remember'); }
     get collapsed() { return this.hasAttribute('collapsed'); }
@@ -579,15 +609,15 @@ dardanialabs-sidebar[phone] .sidebar-tool {
     attributeChangedCallback(name, oldValue, newValue) {
       if (oldValue === newValue || !this.shadowRoot.firstChild) return;
       if (name.startsWith('account')) this._renderAccount();
-      else if (name === 'home') this._renderHome();
       else if (name === 'service') this._renderService();
+      else if (name === 'arrow') this._renderArrow();
       else if (name === 'phone-max') { this._watchPhone(); this._sync(); }
       else if (name === 'collapsed') { this._move(); this._sync(); }
       else if (name === 'open') this._sync(oldValue !== null);
       else this._renderLabels();
     }
 
-    /** Folds or unfolds the wide column, as the tab does. */
+    /** Folds or unfolds the wide column, as the arrow and the logo do. */
     toggleFold() {
       if (this.phone) return;
       const collapsing = !this.collapsed;
@@ -621,13 +651,13 @@ dardanialabs-sidebar[phone] .sidebar-tool {
         <style>${COLUMN_CSS}</style>
         <div class="column" part="column">
           <div class="head">
-            <a class="lockup" aria-label="DardaniaLabs">
+            <span class="lockup" role="img" aria-label="DardaniaLabs">
               <svg viewBox="0 0 560 120" focusable="false" aria-hidden="true">
                 <g transform="translate(6,10)">${D}</g>
                 <text class="word" x="118" y="79" font-size="58" font-weight="800" letter-spacing="-1.5">Dardania<tspan class="word-l">L</tspan>abs</text>
                 <text class="word service" x="121" y="106" font-size="23" font-weight="700" letter-spacing="6"></text>
               </svg>
-            </a>
+            </span>
             <button class="back" type="button">${ARROW}</button>
           </div>
           <div class="account" hidden><a class="way" hidden></a><span class="initial" aria-hidden="true"></span><span class="mail"></span><span class="note"><slot name="account"></slot></span></div>
@@ -647,19 +677,23 @@ dardanialabs-sidebar[phone] .sidebar-tool {
       });
       root.querySelector('.back').addEventListener('click', () => this.toggleDrawer(false));
       root.querySelector('.scrim').addEventListener('click', () => this.toggleDrawer(false));
-      // The lockup and the account line lead where they are told to, and a phone's drawer goes as
-      // either is chosen. A router that goes there itself cancels the event, and the link then loads
-      // nothing. A click with a key held, or not the main button, is the browser's own (a new tab).
-      const leads = (selector, name, where) => root.querySelector(selector).addEventListener('click', (event) => {
+      // The logo does what the arrow does, for the pointer: it folds and unfolds the column, and on a phone the D
+      // that opened the drawer closes it, standing where the button's was. The keyboard and a screen reader have the
+      // arrow for it, a button with a name; to them the logo is the name only.
+      root.querySelector('.lockup').addEventListener('click', () => {
         if (this.phone) this.toggleDrawer(false);
-        const href = where();
+        else this.toggleFold();
+      });
+      // The account line leads where it is told to, and a phone's drawer goes as it is chosen. A router that goes
+      // there itself cancels the event, and the link then loads nothing. A click with a key held, or not the main
+      // button, is the browser's own (a new tab).
+      root.querySelector('.way').addEventListener('click', (event) => {
+        if (this.phone) this.toggleDrawer(false);
+        const href = this.accountHref;
         if (!href || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-        const told = new CustomEvent(name, { bubbles: true, composed: true, cancelable: true, detail: { href } });
+        const told = new CustomEvent('dardanialabs-sidebar-account', { bubbles: true, composed: true, cancelable: true, detail: { href } });
         if (!this.dispatchEvent(told)) event.preventDefault();
       });
-      // The D that opened the drawer closes it, with a home or without: it stands where the button's was
-      leads('.lockup', 'dardanialabs-sidebar-home', () => this.home);
-      leads('.way', 'dardanialabs-sidebar-account', () => this.accountHref);
       // A link chosen puts the drawer away, whatever its href says (the webmail's
       // contact groups are "#" and a handler); one marked to keep it (a menu
       // opening over it, a switch) leaves it open. Heard on the way down, so a
@@ -684,8 +718,8 @@ dardanialabs-sidebar[phone] .sidebar-tool {
       note.addEventListener('slotchange', showNote);
       showNote();
       this._renderAccount();
-      this._renderHome();
       this._renderService();
+      if (this.arrow === 'top') this._renderArrow();
       this._renderLabels();
       this._measureWord();
       document.fonts?.ready?.then(() => this._measureWord());
@@ -710,23 +744,21 @@ dardanialabs-sidebar[phone] .sidebar-tool {
       say(address, 'aria-hidden', href && 'true');
     }
 
-    // A link with a home; without one, the name only (no href: not a link, out of the tab order)
-    _renderHome() {
-      const lockup = this.shadowRoot.querySelector('.lockup');
-      if (this.home) {
-        lockup.setAttribute('href', this.home);
-        lockup.removeAttribute('role');
-      } else {
-        lockup.removeAttribute('href');
-        lockup.setAttribute('role', 'img');
-      }
-    }
-
     // The product's word under the name, and in the lockup's spoken name
     _renderService() {
       const service = this.service.trim();
       this.shadowRoot.querySelector('.service').textContent = service.toLocaleUpperCase('en');
       this.shadowRoot.querySelector('.lockup').setAttribute('aria-label', service ? `DardaniaLabs ${service}` : 'DardaniaLabs');
+    }
+
+    // On the edge the arrow stands beside the column, which hides what reaches out of it; by the
+    // logo it is the header's own, where the keyboard comes to it after the logo
+    _renderArrow() {
+      const root = this.shadowRoot;
+      const toggle = root.querySelector('.toggle');
+      if (this.arrow === 'top') root.querySelector('.head').append(toggle);
+      else root.querySelector('.column').after(toggle);
+      this._placeToggle();
     }
 
     _renderLabels() {
@@ -752,10 +784,10 @@ dardanialabs-sidebar[phone] .sidebar-tool {
         ...this.querySelectorAll(':scope > [data-dardanialabs-sidebar-foot]')].forEach((el) => room.observe(el));
     }
 
-    // The arrow's room, for its CSS to keep it in: how far down the head and the
-    // account reach, and how far up from the column's bottom the foot does
+    // The room of the arrow on the edge, for its CSS to keep it in: how far down the head and
+    // the account reach, and how far up from the column's bottom the foot does
     _placeToggle() {
-      if (this.phone) return;
+      if (this.phone || this.arrow === 'top') return;
       const root = this.shadowRoot;
       const column = root.querySelector('.column').getBoundingClientRect();
       if (!column.height) return;
@@ -888,7 +920,7 @@ dardanialabs-sidebar[phone] .sidebar-tool {
   // The D as large as the drawer's lockup draws it (its 44.8px canvas draws a
   // D of 100 units in 37.33px) and where it draws it: its middle (60 and 48
   // hundredths of its canvas) 25px in from the page's edge, on the bar's
-  // middle line. The arrow on the D's canvas, 30 units clear of its ink, in the accent.
+  // middle line. The arrow on the D's canvas, 30 units clear of its ink, in the arrows' colour.
   const BUTTON_CSS = `
 :host {
   ${vars}
@@ -906,7 +938,7 @@ svg.d { display: block; flex: none; width: var(--m); height: var(--m); overflow:
 path { fill: none; stroke-width: 14; }
 .mark-l { stroke: var(--accent); }
 .mark-c { stroke: currentColor; }
-svg.arrow { display: block; flex: none; width: calc(var(--m) * .2229); height: var(--m); margin-left: calc(var(--m) * .25); color: var(--accent); }
+svg.arrow { display: block; flex: none; width: calc(var(--m) * .2229); height: var(--m); margin-left: calc(var(--m) * .25); color: var(--arrow); }
 polygon { fill: currentColor; }
 `;
 

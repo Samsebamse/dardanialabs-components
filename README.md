@@ -415,17 +415,18 @@ As with `dardanialabs-media.js`, the Vue sites carry a copy at
 The webmail's left column as one element: the DardaniaLabs lockup on top, the
 account under it, the product's own links, a row of tools at the foot.
 
-- **Wide screens:** the red arrow inside the column's edge, on the screen's middle
-  line, folds it to icons. What stands at the foot (its tools, or a child marked
-  `data-dardanialabs-sidebar-foot`) pushes the arrow up, gliding, rather than sit
-  under it. Folding fades the name and moves the D (and the account's initial) with
-  the icons to the 78px rail's centre line, the D at the phone's size, drawing itself
-  in again.
-  The links fold with the column, in its time: each pill narrows round its icon while
-  the label fades, and the foot's tools, which change their layout, step out while it
-  moves (the element marks itself `moving`) and fade back in where it stops. The fold
-  is remembered per browser, one choice for wide windows and one for narrow ones
-  (under 1200px, folded until opened).
+- **Wide screens:** the fold arrow on the column's edge, astride its line, on the
+  screen's middle line, folds it to icons. What stands at the foot (its tools, or a
+  child marked `data-dardanialabs-sidebar-foot`) pushes the arrow up, gliding, rather
+  than sit under it. `arrow="top"` puts it by the logo instead: after the name, and
+  folded after the D. A click on the logo does what the arrow does. Folding fades the
+  name and moves the D (and the account's initial) with the icons to the 78px rail's
+  centre line, the D at the phone's size, drawing itself in again. The links fold with
+  the column, in its time: each pill narrows round its icon while the label fades, and
+  the foot's tools, which change their layout, step out while it moves (the element
+  marks itself `moving`) and fade back in where it stops. The fold is remembered per
+  browser, one choice for wide windows and one for narrow ones (under 1200px, folded
+  until opened).
 - **Phones:** the page keeps its width and `<dardanialabs-sidebar-button>` (the D
   with a small red arrow, at the page's top left) opens the column as a drawer under a
   scrim. The drawer's D stands exactly where the button's does, so the name grows
@@ -469,11 +470,10 @@ account under it, the product's own links, a row of tools at the foot.
   - `account-href`: where the account line leads (the Panel's Profile), from the initial
     and the address alike; on a phone it also puts the drawer away. Without one the line
     only says who is signed in. `account-current` marks it as the page open;
-  - `home`: where the logo leads (the Panel's Overview), open or folded; on a phone
-    it also puts the drawer away. Without one the logo is the name only, and a
-    phone's D just closes the drawer;
   - `service`: the product's word under the name, in grey capitals (`Panel`,
     `Webmail`); without one, the plain logo;
+  - `arrow`: where a wide screen's fold arrow stands, `edge` (the default) or `top`, by
+    the logo; a phone's stands by the logo either way;
   - `remember`: the localStorage key for the fold;
   - `phone-max`: the widest phone window, default 767;
   - `collapsed` and `open`: reflected states;
@@ -484,15 +484,17 @@ account under it, the product's own links, a row of tools at the foot.
   margin: `transition: margin-left var(--dardanialabs-sidebar-fold)`. It fires
   `dardanialabs-sidebar-change` with
   `{ collapsed, open, phone }`. Elements carrying `data-dardanialabs-sidebar-page` go
-  inert under the open drawer. With a `home`, choosing the logo fires
-  `dardanialabs-sidebar-home` with `{ href }`: a page whose router goes there itself
-  cancels it (`preventDefault()`), and the browser loads nothing. The account line with an
-  `account-href` fires `dardanialabs-sidebar-account` the same way.
+  inert under the open drawer. With an `account-href`, choosing the account line fires
+  `dardanialabs-sidebar-account` with `{ href }`: a page whose router goes there itself
+  cancels it (`preventDefault()`), and the browser loads nothing.
 - **Theming:**
   - colours: `--dardanialabs-sidebar-bg`, `-line`, `-text`, `-text-hi`, `-hover`,
     `-selected`, `--dardanialabs-accent` and `--dardanialabs-accent-hot`; the
     defaults are the webmail's dark ones, and a light column sets its own (the
     webmail's follows its light and dark modes);
+  - `--dardanialabs-sidebar-arrow`: the arrows, a phone's too, default the accent, and
+    `--dardanialabs-sidebar-arrow-hot`: the fold arrow under the pointer, default the hot
+    accent. The phone's menu button reads them as well, so set them where both inherit them;
   - `--dardanialabs-sidebar-initial`: the account's initial, default the hot accent;
   - `--dardanialabs-sidebar-note`: the dot of a folded account line, default green;
   - `--dardanialabs-sidebar-bar`: the phone bar's height, default 56px;

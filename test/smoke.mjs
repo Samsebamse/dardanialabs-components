@@ -160,6 +160,40 @@ for (const c of COMPONENTS) {
   check('dardanialabs-sidebar: a key press unfolds it and keeps the tab focused', () =>
     el.collapsed === false && el.shadowRoot.activeElement === tab);
 
+  // The arrow's place is the page's to choose: on the column's edge unless told, or by the logo, in the header, where
+  // the keyboard comes to it after the logo; the same button either way, still folding the column
+  check('dardanialabs-sidebar: the arrow stands on the edge unless told', () => el.arrow === 'edge' && !el.hasAttribute('arrow'));
+  el.arrow = 'top';
+  check('dardanialabs-sidebar: .arrow reflects, and "top" puts it in the header, after the logo', () =>
+    el.getAttribute('arrow') === 'top' && tab.parentElement.classList.contains('head') && tab === tab.parentElement.lastElementChild
+    && el.shadowRoot.querySelectorAll('.toggle').length === 1);
+  tab.dispatchEvent(new window.MouseEvent('click', { bubbles: true, cancelable: true, detail: 1 }));
+  check('dardanialabs-sidebar: by the logo it folds the column just the same', () =>
+    el.collapsed === true && tab.getAttribute('aria-expanded') === 'false');
+  el.collapsed = false;
+  el.setAttribute('arrow', 'edge');
+  check('dardanialabs-sidebar: back on the edge, it stands beside the column again', () =>
+    el.arrow === 'edge' && tab.previousElementSibling.classList.contains('column'));
+  el.setAttribute('arrow', 'somewhere');
+  check('dardanialabs-sidebar: a place it does not know is the edge', () => el.arrow === 'edge' && !tab.closest('.head'));
+  el.removeAttribute('arrow');
+  const early = window.document.createElement('dardanialabs-sidebar');
+  early.setAttribute('arrow', 'top');
+  window.document.body.appendChild(early);
+  check('dardanialabs-sidebar: told before it is drawn, it is drawn there', () => Boolean(early.shadowRoot.querySelector('.head > .toggle')));
+  early.remove();
+  // Its colour is a setting of its own, the accent unless told, and the phone's arrows follow it
+  check('dardanialabs-sidebar: the arrows have a colour of their own, the accent by default', () => {
+    const column = el.shadowRoot.querySelector('style').textContent;
+    const button = window.document.createElement('dardanialabs-sidebar-button');
+    window.document.body.appendChild(button);
+    const own = button.shadowRoot.querySelector('style').textContent;
+    button.remove();
+    return column.includes('--arrow: var(--dardanialabs-sidebar-arrow, var(--accent))')
+      && /\.toggle \{[^}]*color: var\(--arrow\)/.test(column) && /\.back \{[^}]*color: var\(--arrow\)/.test(column)
+      && /svg\.arrow \{[^}]*color: var\(--arrow\)/.test(own);
+  });
+
   // The foot knows how many tools it holds: folded, they stand one under another
   const tool = window.document.createElement('a');
   tool.slot = 'foot';
@@ -210,33 +244,25 @@ for (const c of COMPONENTS) {
   tap(folderLink);
   check('dardanialabs-sidebar: a link whose handler stops the click still closes it', () => el.open === false);
 
-  // The lockup: the name only without a home; with one, a link there, its event cancelled by a
-  // router that goes there itself; a phone's open drawer goes as it is chosen
+  // The logo does what the arrow does, and never leads anywhere: it closes a phone's open drawer, and folds and unfolds
+  // the column on a wide screen; to a screen reader and the keyboard it is the name only (they have the arrow)
   const lockup = el.shadowRoot.querySelector('.lockup');
-  check('dardanialabs-sidebar: without a home the lockup is the name only', () =>
-    !lockup.hasAttribute('href') && lockup.getAttribute('role') === 'img');
-  el.home = '/admin/overview';
-  check('dardanialabs-sidebar: .home reflects, and the lockup links there', () =>
-    el.getAttribute('home') === '/admin/overview' && lockup.getAttribute('href') === '/admin/overview' && !lockup.hasAttribute('role'));
-  const homes = [];
-  const onHome = (event) => { homes.push(event.detail.href); event.preventDefault(); };
-  el.addEventListener('dardanialabs-sidebar-home', onHome);
+  const press = () => { const event = new window.MouseEvent('click', { bubbles: true, cancelable: true, composed: true, detail: 1 }); lockup.dispatchEvent(event); return event; };
+  check('dardanialabs-sidebar: the logo is the name, no link', () =>
+    lockup.localName === 'span' && !lockup.closest('a') && lockup.getAttribute('role') === 'img' && !lockup.hasAttribute('tabindex'));
   el.open = true;
-  const chosen = new window.MouseEvent('click', { bubbles: true, cancelable: true, composed: true });
-  lockup.dispatchEvent(chosen);
-  check('dardanialabs-sidebar: the lockup chosen tells the page its home, and closes the drawer', () =>
-    homes.join() === '/admin/overview' && chosen.defaultPrevented && el.open === false);
-  const newTab = new window.MouseEvent('click', { bubbles: true, cancelable: true, composed: true, ctrlKey: true });
-  newTab.preventDefault(); // the browser's own new tab, which a test DOM would try to load
-  lockup.dispatchEvent(newTab);
-  check('dardanialabs-sidebar: a click with a key held is the browser\'s own', () => homes.length === 1);
-  el.removeEventListener('dardanialabs-sidebar-home', onHome);
-  el.home = '';
-  check('dardanialabs-sidebar: a home taken away leaves the name only again', () =>
-    !lockup.hasAttribute('href') && lockup.getAttribute('role') === 'img');
+  press();
+  check('dardanialabs-sidebar: a press on the logo closes a phone\'s drawer, and folds nothing', () => el.open === false && el.collapsed === false);
+  el.removeAttribute('phone');
+  press();
+  check('dardanialabs-sidebar: on a wide screen a press on the logo folds the column', () =>
+    el.collapsed === true && tab.getAttribute('aria-expanded') === 'false');
+  press();
+  check('dardanialabs-sidebar: and another unfolds it', () => el.collapsed === false && tab.getAttribute('aria-expanded') === 'true');
+  el.setAttribute('phone', '');
 
   // The account line: who is signed in only, without an account-href; with one, a link there from the initial and the
-  // address, told and cancelled as the home is; a line slotted under the address stays its own
+  // address, told to the page, whose router can cancel it; a line slotted under the address stays its own
   const line = el.shadowRoot.querySelector('.account');
   const way = line.querySelector('.way');
   const address = line.querySelector('.mail');
