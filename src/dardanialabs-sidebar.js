@@ -463,7 +463,7 @@ dardanialabs-sidebar[phone] .sidebar-tool {
   padding: 0 6px calc(4 * var(--lock-h) / 120) calc(20 * var(--lock-h) / 120);
 }
 :host([arrow="top"]) .toggle svg { width: calc(22.29 * var(--lock-h) / 120); height: calc(51.6 * var(--lock-h) / 120); }
-:host([arrow="top"]) .toggle:focus-visible { outline-offset: -2px; }
+:host([arrow="top"]) .toggle:focus-visible { outline-offset: -4px; } /* clear of the folded header's edge, which hides the rest */
 :host([arrow="top"][collapsed]) .toggle {
   left: calc(var(--fold-d) + (65 * var(--fold-s) - 20 - 22.29 * (1 - var(--fold-s)) / 2) * var(--lock-h) / 120);
 }
@@ -752,7 +752,7 @@ dardanialabs-sidebar[phone] .sidebar-tool {
     }
 
     // On the edge the arrow stands beside the column, which hides what reaches out of it; by the
-    // logo it is the header's own, where the keyboard comes to it after the logo
+    // logo it is the header's own, and the first the keyboard comes to
     _renderArrow() {
       const root = this.shadowRoot;
       const toggle = root.querySelector('.toggle');

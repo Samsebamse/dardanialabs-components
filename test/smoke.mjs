@@ -161,7 +161,7 @@ for (const c of COMPONENTS) {
     el.collapsed === false && el.shadowRoot.activeElement === tab);
 
   // The arrow's place is the page's to choose: on the column's edge unless told, or by the logo, in the header, where
-  // the keyboard comes to it after the logo; the same button either way, still folding the column
+  // the keyboard comes to it first; the same button either way, still folding the column
   check('dardanialabs-sidebar: the arrow stands on the edge unless told', () => el.arrow === 'edge' && !el.hasAttribute('arrow'));
   el.arrow = 'top';
   check('dardanialabs-sidebar: .arrow reflects, and "top" puts it in the header, after the logo', () =>
